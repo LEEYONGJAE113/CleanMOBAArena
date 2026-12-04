@@ -42,6 +42,7 @@ public class PlayerMovement : MonoBehaviour
     public bool SprintBlocked { get; set; }
 
     private CharacterController controller;
+    private PlayerStats stats;
     private float currentSpeed;
     private float turnSmoothVelocity;
     private float verticalVelocity;
@@ -49,6 +50,7 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        stats = GetComponent<PlayerStats>(); // 없으면 업그레이드 없이 기본 속도
         if (animator == null) animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.applyRootMotion = false; // 이동은 코드가 담당
         if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
@@ -68,7 +70,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        Vector2 input = moveAction != null ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
+        // 상점 같은 메뉴가 열려 있으면 이동 입력을 무시 (중력은 계속 적용)
+        Vector2 input = moveAction != null && !UIState.MenuOpen ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
         bool sprinting = !SprintBlocked && sprintAction != null && sprintAction.action.IsPressed();
         input = Vector2.ClampMagnitude(input, 1f);
 
@@ -81,9 +84,12 @@ public class PlayerMovement : MonoBehaviour
         }
         Vector3 moveDir = forward * input.y + right * input.x;
 
-        // 목표 속도로 가속/감속
-        float targetSpeed = input.sqrMagnitude > 0.01f ? (sprinting ? runSpeed : walkSpeed) * input.magnitude * SpeedMultiplier : 0f;
-        currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * runSpeed * Time.deltaTime);
+        // 목표 속도로 가속/감속 (이동속도 업그레이드 배율 적용)
+        float statMultiplier = stats != null ? stats.GetMultiplier(StatType.MoveSpeed) : 1f;
+        float targetSpeed = input.sqrMagnitude > 0.01f
+            ? (sprinting ? runSpeed : walkSpeed) * input.magnitude * SpeedMultiplier * statMultiplier
+            : 0f;
+        currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * runSpeed * statMultiplier * Time.deltaTime);
 
         // 이동 방향으로 회전
         if (!LockRotation && moveDir.sqrMagnitude > 0.0001f)

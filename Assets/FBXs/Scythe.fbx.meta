@@ -13,17 +13,17 @@ ModelImporter:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: base_color
-    second: {fileID: 2800000, guid: e9b3c5f446a2d85498b068f3326d7d58, type: 3}
+    second: {fileID: 2800000, guid: a02daa7136122aa40aaeea68fa13d428, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: normal
-    second: {fileID: 2800000, guid: 89e4fe37edfeb814598781a40a7d7cbb, type: 3}
+    second: {fileID: 2800000, guid: 5892669080c062140b6d5c711d82c24f, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: orm
-    second: {fileID: 2800000, guid: ab3cf5cac84c2a047aea250f702b8c87, type: 3}
+    second: {fileID: 2800000, guid: 5f9e5479eedf1344c9139a2be08743ba, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -99,7 +99,7 @@ ModelImporter:
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
   referencedClips: []
-  importAnimation: 1
+  importAnimation: 0
   humanDescription:
     serializedVersion: 3
     human: []
@@ -118,7 +118,7 @@ ModelImporter:
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
-  animationType: 2
+  animationType: 0
   humanoidOversampling: 1
   avatarSetup: 0
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1

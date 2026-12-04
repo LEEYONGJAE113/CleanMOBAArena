@@ -9,8 +9,8 @@ using UnityEngine;
 public class MossHUD : MonoBehaviour
 {
     [Header("참조")]
-    [Tooltip("이끼를 모으는 플레이어의 MossCutter")]
-    [SerializeField] private MossCutter cutter;
+    [Tooltip("이끼를 모으는 플레이어의 MossCollector")]
+    [SerializeField] private MossCollector collector;
     [SerializeField] private TMP_Text cleanText;
     [SerializeField] private TMP_Text mossText;
     [Tooltip("+n 팝업의 원본 텍스트. 벨 때마다 복제되어 벤 자리에 뜬다 (선택)")]
@@ -68,12 +68,12 @@ public class MossHUD : MonoBehaviour
 
     private void OnEnable()
     {
-        if (cutter != null) cutter.OnMossCollected += HandleMossCollected;
+        if (collector != null) collector.OnMossCollected += HandleMossCollected;
     }
 
     private void OnDisable()
     {
-        if (cutter != null) cutter.OnMossCollected -= HandleMossCollected;
+        if (collector != null) collector.OnMossCollected -= HandleMossCollected;
     }
 
     private void HandleMossCollected(float amount, float total, Vector3 cutPoint)
@@ -107,7 +107,7 @@ public class MossHUD : MonoBehaviour
             cleanText.text = string.Format(cleanFormat, MossSurface.TotalCleanRatio * 100f);
 
         // 이끼 양 (부드럽게 따라 올라감)
-        float realMoss = cutter != null ? cutter.MossCollected : 0f;
+        float realMoss = collector != null ? collector.CurrentMoss : 0f;
         shownMoss = Mathf.Lerp(shownMoss, realMoss, 1f - Mathf.Exp(-countUpSpeed * Time.deltaTime));
         if (Mathf.Abs(realMoss - shownMoss) < 0.01f) shownMoss = realMoss;
         if (mossText != null)
