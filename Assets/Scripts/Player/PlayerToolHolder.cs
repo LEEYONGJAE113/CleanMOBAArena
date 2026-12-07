@@ -48,11 +48,18 @@ public class PlayerToolHolder : MonoBehaviour
     private void Start()
     {
         Tool existing = toolSocket != null ? toolSocket.GetComponentInChildren<Tool>() : null;
-        if (startingTool != null)
+
+        // 도구 단계 목록(PlayerLoadout)이 있으면 그 현재 단계를 듦
+        var loadout = GetComponent<PlayerLoadout>();
+        Tool firstTool = loadout != null && loadout.Current != null && loadout.Current.toolPrefab != null
+            ? loadout.Current.toolPrefab
+            : startingTool;
+
+        if (firstTool != null)
         {
             // 씬에서 미리 꽂아둔 도구가 있으면 치우고 프리팹으로 새로 꽂음
             if (existing != null) Destroy(existing.gameObject);
-            Equip(startingTool);
+            Equip(firstTool);
         }
         else if (existing != null)
         {

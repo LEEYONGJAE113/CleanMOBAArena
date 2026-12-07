@@ -31,9 +31,12 @@ public class PlayerRecall : MonoBehaviour
 
     /// <summary>귀환 시간 배율 (특수효과 '빠른 귀환' 등에서 1보다 작게)</summary>
     public float RecallTimeMultiplier { get; set; } = 1f;
+    /// <summary>귀환 시간에서 빼는 초 (특수효과 '빠른 귀환')</summary>
+    public float RecallTimeReduction { get; set; }
 
     public bool IsRecalling { get; private set; }
-    public float Duration => Mathf.Max(0.1f, recallTime * RecallTimeMultiplier);
+    /// <summary>실제 귀환 시간. 최소 1초</summary>
+    public float Duration => Mathf.Max(1f, recallTime * RecallTimeMultiplier - RecallTimeReduction);
     /// <summary>0 → 1</summary>
     public float Progress => IsRecalling ? Mathf.Clamp01(timer / Duration) : 0f;
     public float Remaining => IsRecalling ? Mathf.Max(0f, Duration - timer) : 0f;

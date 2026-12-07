@@ -54,6 +54,9 @@ public abstract class Tool : MonoBehaviour
     /// <summary>입력과 관계없이 매 프레임 (입력 처리보다 먼저 불림)</summary>
     public virtual void Tick() { }
 
+    /// <summary>상점에 보여 줄 기본 수치 설명 (예: "범위 1.4~2.3m / 각도 75°"). 업그레이드 배율 적용 전 값</summary>
+    public virtual string GetStatsText() => "";
+
     /// <summary>바닥에 범위를 그리고 싶으면 true와 모양을 돌려준다</summary>
     public virtual bool TryGetPreview(out ToolPreview preview)
     {

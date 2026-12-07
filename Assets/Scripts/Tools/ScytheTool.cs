@@ -40,6 +40,12 @@ public class ScytheTool : Tool
     public float ArcAngle { get => arcAngle; set => arcAngle = value; }
     public override bool IsBusy => swingTimer > 0f;
 
+    [Header("상점 표시")]
+    [Tooltip("{0} = 안쪽 거리, {1} = 바깥 거리, {2} = 각도")]
+    [SerializeField] private string statsFormat = "범위 {0:0.0}~{1:0.0}m / 각도 {2:0}°";
+
+    public override string GetStatsText() => string.Format(statsFormat, innerReach, reach, arcAngle);
+
     // 실제로 쓰이는 수치 (범위 증가 업그레이드 배율 적용)
     // 호의 가운데 거리는 그대로 두고, 두께만 앞뒤로 늘린다 (안쪽은 0 아래로 안 내려감)
     private float MidReach => (innerReach + reach) * 0.5f;

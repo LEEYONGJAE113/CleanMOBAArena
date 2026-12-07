@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29bc7a7cb00a55c4ba9f4880f3b7a378, type: 3}
+  m_Name: Tool_2_Vam
+  m_EditorClassIdentifier: Assembly-CSharp::ToolItem
+  displayName: "\uD761\uD608\uC758 \uB0AB"
+  description: "\uD761\uB0AB"
+  price: 150
+  toolPrefab: {fileID: 3017493460517306583, guid: 048fd6f3bede6a644a7b9d8a8d6cf98c, type: 3}

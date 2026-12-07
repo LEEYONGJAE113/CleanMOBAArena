@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29bc7a7cb00a55c4ba9f4880f3b7a378, type: 3}
+  m_Name: Tool_5_Fid
+  m_EditorClassIdentifier: Assembly-CSharp::ToolItem
+  displayName: "\uD53C\uB4E4\uC2A4\uD2F1\uC758 \uB0AB"
+  description: "\uD53C\uB4E4\uC2A4\uD2F1\uD55C\uD14C\uC11C \uBE8F\uC74C"
+  price: 2000
+  toolPrefab: {fileID: 3017493460517306583, guid: 4afa6f5d0603e9d43b0f6b2e2c8d3465, type: 3}
