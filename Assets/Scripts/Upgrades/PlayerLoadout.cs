@@ -26,13 +26,14 @@ public class PlayerLoadout : MonoBehaviour
     public ToolItem Next => HasTiers && CurrentTier + 1 < tiers.Length ? tiers[CurrentTier + 1] : null;
     public bool IsMaxTier => Next == null;
 
-    private PlayerToolHolder holder;
-    private MossCollector collector;
+    // 다른 스크립트가 이 컴포넌트의 Awake보다 먼저 불러도 괜찮게 필요할 때 찾음
+    private PlayerToolHolder holderCache;
+    private MossCollector collectorCache;
+    private PlayerToolHolder holder => holderCache != null ? holderCache : holderCache = GetComponent<PlayerToolHolder>();
+    private MossCollector collector => collectorCache != null ? collectorCache : collectorCache = GetComponent<MossCollector>();
 
     private void Awake()
     {
-        holder = GetComponent<PlayerToolHolder>();
-        collector = GetComponent<MossCollector>();
         CurrentTier = HasTiers ? Mathf.Clamp(startTier, 0, tiers.Length - 1) : 0;
     }
 

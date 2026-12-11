@@ -31,6 +31,7 @@ public class MossSurface : MonoBehaviour
     private Vector2 boundsSize;  // 월드 X, Z 크기
     private long initialTotal;
     private long currentTotal;
+    private bool dirty; // 이번 프레임에 마스크가 바뀌었으면 LateUpdate에서 한 번만 GPU로 올림
 
     /// <summary>청소율 0~1</summary>
     public float CleanRatio => initialTotal > 0 ? 1f - (float)currentTotal / initialTotal : 1f;
@@ -131,13 +132,74 @@ public class MossSurface : MonoBehaviour
             }
         }
 
+        return Commit(removed);
+    }
+
+    /// <summary>
+    /// 원 영역의 이끼를 조금씩 태운다 (불). 각 칸에서 amount(0~1)만큼 이끼를 줄인다.
+    /// 태운 이끼 양을 돌려준다.
+    /// </summary>
+    public float BurnCircle(Vector3 center, float radius, float amount)
+    {
+        int dec = Mathf.Clamp(Mathf.RoundToInt(amount * 255f), 0, 255);
+        if (dec == 0 || radius <= 0f) return 0f;
+
+        Vector2 c = new Vector2(center.x, center.z);
+        float cellX = boundsSize.x / resolution, cellZ = boundsSize.y / resolution;
+        int x0 = Mathf.Clamp(Mathf.FloorToInt((c.x - radius - boundsMin.x) / cellX), 0, resolution - 1);
+        int x1 = Mathf.Clamp(Mathf.CeilToInt((c.x + radius - boundsMin.x) / cellX), 0, resolution - 1);
+        int z0 = Mathf.Clamp(Mathf.FloorToInt((c.y - radius - boundsMin.y) / cellZ), 0, resolution - 1);
+        int z1 = Mathf.Clamp(Mathf.CeilToInt((c.y + radius - boundsMin.y) / cellZ), 0, resolution - 1);
+        float r2 = radius * radius;
+
+        long removed = 0;
+        for (int z = z0; z <= z1; z++)
+        {
+            float dz = boundsMin.y + (z + 0.5f) * cellZ - c.y;
+            int row = z * resolution;
+            for (int x = x0; x <= x1; x++)
+            {
+                int idx = row + x;
+                byte old = data[idx];
+                if (old == 0) continue;
+                float dx = boundsMin.x + (x + 0.5f) * cellX - c.x;
+                if (dx * dx + dz * dz >= r2) continue;
+
+                int take = Mathf.Min(old, dec);
+                data[idx] = (byte)(old - take);
+                removed += take;
+            }
+        }
+        return Commit(removed);
+    }
+
+    /// <summary>해당 월드 위치의 이끼 양 0~1. 이 표면 밖이면 -1</summary>
+    public float SampleMoss(Vector3 position)
+    {
+        float u = (position.x - boundsMin.x) / boundsSize.x;
+        float v = (position.z - boundsMin.y) / boundsSize.y;
+        if (u < 0f || u >= 1f || v < 0f || v >= 1f) return -1f;
+        int x = Mathf.Min((int)(u * resolution), resolution - 1);
+        int z = Mathf.Min((int)(v * resolution), resolution - 1);
+        return data[z * resolution + x] / 255f;
+    }
+
+    private float Commit(long removed)
+    {
         if (removed == 0) return 0f;
         currentTotal -= removed;
-        Upload();
+        dirty = true;
 
         float mossAmount = removed / 255f * mossPerPixel;
         OnMossChanged?.Invoke(CleanRatio, mossAmount);
         return mossAmount;
+    }
+
+    private void LateUpdate()
+    {
+        if (!dirty) return;
+        dirty = false;
+        Upload();
     }
 
     /// <summary>모든 표면에서 호 영역을 지우고 합계를 돌려준다.</summary>
@@ -146,6 +208,22 @@ public class MossSurface : MonoBehaviour
         float total = 0f;
         foreach (var s in All) total += s.EraseArc(center, forward, innerRadius, outerRadius, arcAngleDeg);
         return total;
+    }
+
+    /// <summary>모든 표면에서 원 영역을 태우고 합계를 돌려준다.</summary>
+    public static float BurnCircleAll(Vector3 center, float radius, float amount)
+    {
+        float total = 0f;
+        foreach (var s in All) total += s.BurnCircle(center, radius, amount);
+        return total;
+    }
+
+    /// <summary>해당 위치의 이끼 양 0~1 (어느 표면에도 없으면 0)</summary>
+    public static float SampleMossAll(Vector3 position)
+    {
+        float best = 0f;
+        foreach (var s in All) best = Mathf.Max(best, s.SampleMoss(position));
+        return best;
     }
 
     private void Upload()

@@ -40,6 +40,11 @@ public class PlayerMovement : MonoBehaviour
     public bool LockRotation { get; set; }
     /// <summary>true면 Shift를 눌러도 걷기 속도 (낫 휘두르는 중)</summary>
     public bool SprintBlocked { get; set; }
+    /// <summary>
+    /// 도구 사용 중(휘두르기 등) 감속을 줄여 주는 보너스. 도구의 감속 배율에 더해진다
+    /// (예: 0.35 + 0.2 = 0.55). 특수효과 '휘두르며 이동'에서 설정
+    /// </summary>
+    public float BusySpeedBonus { get; set; }
 
     private CharacterController controller;
     private PlayerStats stats;

@@ -9,10 +9,15 @@ using UnityEngine;
 /// </summary>
 public class MossCollector : MonoBehaviour
 {
-    /// <summary>이끼를 모았을 때 호출: (이번에 모은 양, 지금 가진 양, 지운 자리 월드 위치)</summary>
-    public event Action<float, float, Vector3> OnMossCollected;
+    /// <summary>이끼를 모았을 때 호출: (이번에 모은 양, 지금 가진 양, 지운 자리 월드 위치, 직접 벤 것인지(불 등은 false))</summary>
+    public event Action<float, float, Vector3, bool> OnMossCollected;
     /// <summary>가진 이끼가 바뀔 때마다 호출 (모으기·쓰기 모두): 지금 가진 양</summary>
     public event Action<float> OnMossChanged;
+    /// <summary>
+    /// CleanArc로 영역을 벨 때마다 호출 (지운 게 없어도): (중심, 앞 방향, 안쪽 반경, 바깥 반경, 각도).
+    /// 특수효과 '불타는 베기' 등이 쓴다.
+    /// </summary>
+    public event Action<Vector3, Vector3, float, float, float> OnCleanArc;
 
     [Header("이펙트 (선택)")]
     [Tooltip("잘린 이끼 파티클. 비워두면 이펙트 없음")]
@@ -38,6 +43,7 @@ public class MossCollector : MonoBehaviour
     {
         Vector3 fwd = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
         float removed = MossSurface.EraseArcAll(center, fwd, innerRadius, outerRadius, arcAngle);
+        OnCleanArc?.Invoke(center, fwd, innerRadius, outerRadius, arcAngle);
         if (removed <= 0f) return 0f;
 
         // 지운 자리: 원이면 중심, 호면 호의 가운데쯤
@@ -53,8 +59,9 @@ public class MossCollector : MonoBehaviour
 
     /// <summary>
     /// 이미 지운 이끼 양을 지갑에 더한다 (이끼 획득량 배율 적용). 실제로 더한 양을 돌려준다.
+    /// showCutEffect가 false면 잘린 이끼 파티클을 뿜지 않는다 (불에 탄 이끼 등).
     /// </summary>
-    public float Collect(float removedAmount, Vector3 point)
+    public float Collect(float removedAmount, Vector3 point, bool showCutEffect = true)
     {
         if (removedAmount <= 0f) return 0f;
 
@@ -63,10 +70,10 @@ public class MossCollector : MonoBehaviour
 
         CurrentMoss += amount;
         TotalCollected += amount;
-        OnMossCollected?.Invoke(amount, CurrentMoss, point);
+        OnMossCollected?.Invoke(amount, CurrentMoss, point, showCutEffect);
         OnMossChanged?.Invoke(CurrentMoss);
 
-        if (cutEffect != null)
+        if (showCutEffect && cutEffect != null)
         {
             // 파티클은 실제로 지운 양 기준 (배율로 이펙트가 과해지지 않게)
             cutEffect.transform.position = point;
@@ -85,14 +92,20 @@ public class MossCollector : MonoBehaviour
         return true;
     }
 
+    /// <summary>테스트용: 이끼를 바로 더한다 (배율·팝업·파티클 없음)</summary>
+    public void DebugAddMoss(float amount)
+    {
+        if (amount <= 0f) return;
+        CurrentMoss += amount;
+        TotalCollected += amount;
+        OnMossChanged?.Invoke(CurrentMoss);
+    }
+
 #if UNITY_EDITOR
     [ContextMenu("테스트: 이끼 +1000")]
-    private void DebugAddMoss()
+    private void DebugAddMoss1000()
     {
-        if (!Application.isPlaying) return;
-        CurrentMoss += 1000f;
-        TotalCollected += 1000f;
-        OnMossChanged?.Invoke(CurrentMoss);
+        if (Application.isPlaying) DebugAddMoss(1000f);
     }
 #endif
 }

@@ -24,6 +24,10 @@ public class MossHUD : MonoBehaviour
     [Tooltip("{0:0.#} = 소수점이 있을 때만 한 자리 표시 (12.5 / 12), {0:0.0} = 항상 한 자리 (12.0)")]
     [SerializeField] private string mossFormat = "MOSS {0:0.#}";
     [SerializeField] private string gainFormat = "+{0:0.#}";
+    [Tooltip("이끼 숫자 부분의 글자 폭을 모두 같게 (값이 바뀔 때 글자가 흔들리지 않음)")]
+    [SerializeField] private bool monospaceDigits = true;
+    [Tooltip("숫자 한 글자 폭. em = 글자 크기 기준 (0.6em이면 글자 크기의 60%)")]
+    [SerializeField] private string digitWidth = "0.6em";
 
     [Header("연출")]
     [Tooltip("이끼 숫자가 실제 값을 따라 올라가는 속도 (클수록 빠름)")]
@@ -41,6 +45,17 @@ public class MossHUD : MonoBehaviour
         public TMP_Text text;
         public Vector3 worldPos;
         public float timer;
+    }
+
+    /// <summary>{0:0.#} 같은 형식을 그대로 쓰면서, 숫자 부분만 TMP mspace 태그로 감싸 글자 폭을 고정한다.</summary>
+    private readonly struct MonoNumber : System.IFormattable
+    {
+        private readonly float value;
+        private readonly string width;
+        public MonoNumber(float value, string width) { this.value = value; this.width = width; }
+        public string ToString(string format, System.IFormatProvider provider)
+            => $"<mspace={width}>{value.ToString(format, provider)}</mspace>";
+        public override string ToString() => ToString(null, null);
     }
 
     private readonly List<Popup> popups = new();
@@ -76,9 +91,10 @@ public class MossHUD : MonoBehaviour
         if (collector != null) collector.OnMossCollected -= HandleMossCollected;
     }
 
-    private void HandleMossCollected(float amount, float total, Vector3 cutPoint)
+    private void HandleMossCollected(float amount, float total, Vector3 cutPoint, bool fromCut)
     {
-        punchTimer = 0.15f;
+        // 숫자가 튀는 연출은 직접 벨 때만 (불에 탄 이끼는 숫자만 조용히 올라감, +n 팝업은 그대로)
+        if (fromCut) punchTimer = 0.15f;
         if (gainPopupText == null) return;
 
         Popup p = GetFreePopup();
@@ -112,7 +128,9 @@ public class MossHUD : MonoBehaviour
         if (Mathf.Abs(realMoss - shownMoss) < 0.01f) shownMoss = realMoss;
         if (mossText != null)
         {
-            mossText.text = string.Format(mossFormat, shownMoss);
+            mossText.text = monospaceDigits
+                ? string.Format(mossFormat, new MonoNumber(shownMoss, digitWidth))
+                : string.Format(mossFormat, shownMoss);
             punchTimer = Mathf.Max(0f, punchTimer - Time.deltaTime);
             float s = 1f + (punchScale - 1f) * (punchTimer / 0.15f);
             mossText.rectTransform.localScale = Vector3.one * s;

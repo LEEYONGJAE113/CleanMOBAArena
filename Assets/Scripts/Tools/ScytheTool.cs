@@ -116,7 +116,7 @@ public class ScytheTool : Tool
         PlayerMovement movement = Holder.Movement;
         movement.FaceDirection(movement.CameraForward);
         movement.LockRotation = true;
-        movement.SpeedMultiplier = moveSpeedWhileSwinging;
+        movement.SpeedMultiplier = Mathf.Min(1f, moveSpeedWhileSwinging + movement.BusySpeedBonus);
         movement.SprintBlocked = true;
 
         // 속도 증가 업그레이드: 휘두르는 시간·타격 타이밍은 짧게, 애니메이션은 빠르게
